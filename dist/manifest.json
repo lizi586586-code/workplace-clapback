@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "职场嘴替神器",
+  "version": "1.0.0",
+  "description": "看得懂职场话术、接得住情绪宣泄——翻译潜台词，生成高情商回应",
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
