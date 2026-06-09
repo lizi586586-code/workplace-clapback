@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Copy, Check, Shield, Flame, VenetianMask, Zap, Sparkles, X, RotateCcw, ArrowLeft, Settings } from 'lucide-react';
+import { Copy, Check, Shield, Flame, VenetianMask, Zap, Sparkles, X, RotateCcw, ArrowLeft, Settings, Minus } from 'lucide-react';
 import idleAvatarRaw from './assets/images/good.png';
 import { callLLM, detectProvider } from './api';
 import { TRANSLATE_PROMPT, POLITE_PROMPT, SARCASTIC_PROMPT, DIRECT_PROMPT } from '../prompts';
@@ -12,6 +12,7 @@ type Role = 'peer' | 'superior' | 'subordinate';
 
 export default function App() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   const [customApiKey, setCustomApiKey] = useState(localStorage.getItem('gemini_api_key') || '');
   const [customModelName, setCustomModelName] = useState(localStorage.getItem('gemini_model_name') || '');
@@ -69,8 +70,8 @@ export default function App() {
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
         dragState.current.moved = true;
       }
-      const maxRight = window.innerWidth - 200;
-      const maxBottom = window.innerHeight - 200;
+      const maxRight = window.innerWidth - 100;
+      const maxBottom = window.innerHeight - 100;
       setPos({
         right: Math.max(8, Math.min(maxRight, dragState.current.startRight + dx)),
         bottom: Math.max(8, Math.min(maxBottom, dragState.current.startBottom + dy)),
@@ -96,8 +97,13 @@ export default function App() {
       dragState.current.moved = false;
       return;
     }
+    if (isMinimized) {
+      setIsMinimized(false);
+      setIsOpen(true);
+      return;
+    }
     setIsOpen(prev => !prev);
-  }, []);
+  }, [isMinimized]);
 
   const handleTranslate = async () => {
     if (!input.trim()) return;
@@ -261,6 +267,13 @@ export default function App() {
                   <span className="font-bold tracking-wide">职场嘴替神器</span>
                 </div>
                 <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => { setIsOpen(false); setIsMinimized(true); }}
+                    className="text-slate-400 hover:text-white transition-colors"
+                    title="最小化到图标"
+                  >
+                    <Minus className="w-5 h-5" />
+                  </button>
                   <button
                     onClick={openSettings}
                     className="text-slate-400 hover:text-white transition-colors"
@@ -438,8 +451,8 @@ export default function App() {
             onMouseDown={handleDragStart}
             onTouchStart={handleDragStart}
             onClick={handleAvatarClick}
-                        className="relative cursor-grab active:cursor-grabbing"
-            style={{ width: 'min(200px, 40vw)', height: 'min(200px, 40vw)' }}
+                        className="relative cursor-grab active:cursor-grabbing transition-all duration-300"
+            style={{ width: isMinimized ? 48 : 100, height: isMinimized ? 48 : 100 }}
           >
             {/* The Image */}
             <img
